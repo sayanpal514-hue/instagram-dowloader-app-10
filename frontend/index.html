@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaSnap | Premium Instagram Downloader</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-glass"></div>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fab fa-instagram"></i>
+                    <h1>Insta<span>Snap</span></h1>
+                </div>
+                <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+            <p class="tagline">Download your favorite Instagram content in seconds.</p>
+        </header>
+
+        <main>
+            <div class="glass-card main-card">
+                <div class="input-group">
+                    <input type="text" id="insta-url" placeholder="Paste Instagram link here..." autocomplete="off">
+                    <button id="download-btn">
+                        <span class="btn-text">Extract</span>
+                        <i class="fas fa-arrow-right"></i>
+                        <div class="loader-inner hidden"></div>
+                    </button>
+                </div>
+                <div id="error-message" class="error-msg hidden">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Invalid URL or public post only.</span>
+                </div>
+                <div id="progress-container" class="progress-container hidden">
+                    <div class="progress-bar"></div>
+                </div>
+            </div>
+
+            <div id="preview-section" class="glass-card preview-card hidden">
+                <div class="preview-content">
+                    <div class="media-preview">
+                        <img id="media-thumb" src="" alt="Thumbnail">
+                        <div class="play-icon hidden"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="media-info">
+                        <h3 id="media-title">Instagram Post</h3>
+                        <div class="actions">
+                            <a id="direct-download" href="#" target="_blank" class="download-btn secondary">
+                                <i class="fas fa-download"></i> Download Media
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="history-section" class="history-section hidden">
+                <h2>Recent Downloads</h2>
+                <div id="history-list" class="history-list">
+                    <!-- History items will be added here -->
+                </div>
+                <button id="clear-history" class="text-link">Clear History</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 InstaSnap. For personal use only.</p>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

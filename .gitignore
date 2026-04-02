@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.ipynb_checkpoints/
+.DS_Store
+backend/__pycache__/
+frontend/.DS_Store
+node_modules/
+dist/
+build/
+.vercel
+/tmp/
