@@ -1,12 +1,12 @@
 import os
 import requests
-from flask import Flask, request, jsonify, send_file, send_from_directory
+from flask import Flask, request, jsonify, send_file, send_from_directory, Response
 from flask_cors import CORS
 import yt_dlp
 from io import BytesIO
 
 # Initialize Flask with the frontend directory as the static folder
-app = Flask(__name__, static_folder='../frontend')
+app = Flask(__name__, static_folder=os.environ.get('STATIC_FOLDER', '../frontend'))
 CORS(app)
 
 def extract_media(url):
@@ -15,10 +15,6 @@ def extract_media(url):
         'quiet': True,
         'no_warnings': True,
         'noplaylist': False,
-        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'geo_bypass': True,
-        'check_formats': False,
-        'extract_flat': False,
     }
     
     try:
@@ -53,7 +49,21 @@ def extract_media(url):
             'error': str(e)
         }
 
-# Static routes removed for Vercel deployment - handled via vercel.json
+# Serve the main frontend page
+@app.route('/')
+def index():
+    try:
+        return send_from_directory(app.static_folder, 'index.html')
+    except Exception:
+        return "Frontend folder not found. If on Vercel, this is expected - static files should be served by the platform.", 404
+
+# Serve other static files (CSS, JS)
+@app.route('/<path:path>')
+def static_proxy(path):
+    try:
+        return send_from_directory(app.static_folder, path)
+    except Exception:
+        return "Static file not found", 404
 
 @app.route('/api/download', methods=['POST'])
 def download():
@@ -67,20 +77,13 @@ def download():
         return jsonify({'success': False, 'error': 'Invalid Instagram URL'}), 400
     
     result = extract_media(url)
-    if result.get('success'):
+    if result['success']:
         return jsonify(result)
     else:
-        error_msg = result.get('error', 'Unknown error')
+        error_msg = result['error']
         if 'Private' in error_msg:
             return jsonify({'success': False, 'error': 'This post is private or unavailable.'}), 403
-        
-        # Enhanced error logging for debugging (will show in Vercel logs)
-        print(f"Extraction Error: {error_msg}")
-        
-        return jsonify({
-            'success': False, 
-            'error': 'Failed to extract media. Instagram might be blocking our request. Try again later.'
-        }), 500
+        return jsonify({'success': False, 'error': 'Failed to extract media. Check the URL and try again.'}), 500
 
 @app.route('/api/proxy')
 def proxy():
@@ -91,17 +94,28 @@ def proxy():
         return "No URL provided", 400
         
     try:
-        response = requests.get(media_url, stream=True)
+        # Stream the response to avoid memory issues with large videos
+        response = requests.get(media_url, stream=True, timeout=15)
         response.raise_for_status()
-        content_type = response.headers.get('Content-Type', 'application/octet-stream')
         
-        return send_file(
-            BytesIO(response.content),
-            mimetype=content_type,
-            as_attachment=True,
-            download_name=filename
-        )
+        def generate():
+            for chunk in response.iter_content(chunk_size=8192):
+                if chunk:
+                    yield chunk
+
+        # Get relevant headers from original response
+        headers = {
+            'Content-Type': response.headers.get('Content-Type', 'application/octet-stream'),
+            'Content-Disposition': f'attachment; filename="{filename}"'
+        }
+        
+        # Include content length if available
+        if 'Content-Length' in response.headers:
+            headers['Content-Length'] = response.headers['Content-Length']
+
+        return Response(generate(), headers=headers)
     except Exception as e:
+        print(f"Proxy error: {str(e)}")
         return str(e), 500
 
 if __name__ == '__main__':
