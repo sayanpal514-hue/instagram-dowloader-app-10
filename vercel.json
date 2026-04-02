@@ -16,12 +16,13 @@
       "dest": "backend/app.py"
     },
     {
-      "src": "/",
-      "dest": "frontend/index.html"
+      "src": "/(.*)",
+      "dest": "frontend/$1",
+      "continue": true
     },
     {
-      "src": "/(style.css|script.js)",
-      "dest": "frontend/$1"
+      "src": "/",
+      "dest": "frontend/index.html"
     }
   ]
 }

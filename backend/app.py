@@ -15,6 +15,10 @@ def extract_media(url):
         'quiet': True,
         'no_warnings': True,
         'noplaylist': False,
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'geo_bypass': True,
+        'check_formats': False,
+        'extract_flat': False,
     }
     
     try:
@@ -49,15 +53,7 @@ def extract_media(url):
             'error': str(e)
         }
 
-# Serve the main frontend page
-@app.route('/')
-def index():
-    return send_from_directory(app.static_folder, 'index.html')
-
-# Serve other static files (CSS, JS)
-@app.route('/<path:path>')
-def static_proxy(path):
-    return send_from_directory(app.static_folder, path)
+# Static routes removed for Vercel deployment - handled via vercel.json
 
 @app.route('/api/download', methods=['POST'])
 def download():
@@ -71,13 +67,20 @@ def download():
         return jsonify({'success': False, 'error': 'Invalid Instagram URL'}), 400
     
     result = extract_media(url)
-    if result['success']:
+    if result.get('success'):
         return jsonify(result)
     else:
-        error_msg = result['error']
+        error_msg = result.get('error', 'Unknown error')
         if 'Private' in error_msg:
             return jsonify({'success': False, 'error': 'This post is private or unavailable.'}), 403
-        return jsonify({'success': False, 'error': 'Failed to extract media. Check the URL and try again.'}), 500
+        
+        # Enhanced error logging for debugging (will show in Vercel logs)
+        print(f"Extraction Error: {error_msg}")
+        
+        return jsonify({
+            'success': False, 
+            'error': 'Failed to extract media. Instagram might be blocking our request. Try again later.'
+        }), 500
 
 @app.route('/api/proxy')
 def proxy():

@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
         data.items.forEach((item, index) => {
             const downloadLink = document.createElement('a');
             const filename = `instasnap-${index + 1}.${item.ext || 'media'}`;
-            const proxyUrl = `http://127.0.0.1:5000/api/proxy?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
+            const proxyUrl = `/api/proxy?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
             
             downloadLink.href = proxyUrl;
             downloadLink.className = 'download-btn secondary';
