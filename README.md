@@ -2,6 +2,8 @@
 
 InstaSnap is a high-performance, beautiful, and responsive web application that allows you to download photos, videos, and reels from Instagram by simply pasting a link.
 
+👉 **[Live Demo: https://instasnap-10.vercel.app/](https://instasnap-10.vercel.app/)**
+
 ## ✨ Features
 
 - **Premium UI**: Modern glassmorphism design with Dark/Light mode support.
