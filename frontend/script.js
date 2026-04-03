@@ -39,7 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function saveToHistory(data, url) {
         const item = {
             url: url,
-            thumbnail: data.thumbnail,
             title: data.title,
             timestamp: Date.now()
         };
@@ -65,8 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
         history.forEach(item => {
             const div = document.createElement('div');
             div.className = 'history-item';
-            div.title = item.title;
-            div.innerHTML = `<img src="${item.thumbnail}" alt="Thumb">`;
+            div.title = item.title || 'Instagram Media';
+            div.innerHTML = `<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); font-size: 2rem; color: var(--accent);"><i class="fab fa-instagram"></i></div>`;
             div.addEventListener('click', () => {
                 urlInput.value = item.url;
                 handleExtraction();
