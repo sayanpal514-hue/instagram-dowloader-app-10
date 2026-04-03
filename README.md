@@ -1,5 +1,7 @@
 # 📸 InstaSnap - Premium Instagram Downloader
 
+**Live Demo**: [https://instagram-dowloader-app-10.vercel.app/](https://instagram-dowloader-app-10.vercel.app/)
+
 InstaSnap is a high-performance, beautiful, and responsive web application that allows you to download photos, videos, and reels from Instagram by simply pasting a link.
 
 ## ✨ Features
@@ -50,39 +52,6 @@ python app.py
 After starting, open your browser and visit:
 👉 **[http://localhost:5000](http://localhost:5000)**
 
----
-
-## ☁️ Deployment Guide
-
-### Deployment to Render (Recommended for Flask)
-Render is the easiest way to deploy standard Python apps for free.
-1. Create a [Render.com](https://render.com) account.
-2. Connect your GitHub repository.
-3. Choose **Web Service**.
-4. Set **Build Command**: `pip install -r backend/requirements.txt`.
-5. Set **Start Command**: `python backend/app.py`.
-6. Add an Environment Variable: `PORT=10000` (or whatever Render provides).
-
-### Deployment to Vercel
-Vercel is primarily for static sites, but you can deploy Flask using **Serverless Functions**.
-1. Create a `vercel.json` in the root:
-```json
-{
-  "builds": [
-    { "src": "backend/app.py", "use": "@vercel/python" },
-    { "src": "frontend/**", "use": "@vercel/static" }
-  ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "backend/app.py" },
-    { "src": "/(.*)", "dest": "frontend/$1" }
-  ]
-}
-```
-2. Move `requirements.txt` to the root directory so Vercel can find it.
-3. Install the [Vercel CLI](https://vercel.com/cli) and run `vercel`.
-
-> [!IMPORTANT]
-> **Instagram Blocking**: When deploying to public clouds like Vercel or Render, Instagram might block their data center IP addresses. For a production-ready app, you might need to use a **rotating proxy service** within `yt-dlp`.
 
 ---
 
