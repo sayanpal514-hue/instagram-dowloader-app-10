@@ -20,13 +20,13 @@ InstaSnap is a high-performance, beautiful, and responsive web application that 
 ```text
 .
 ├── backend/
-│   ├── app.py           # Flask server (API + Static file serving)
-│   └── requirements.txt # Python dependencies
+│   ├── app.py           
+│   └── requirements.txt 
 ├── frontend/
-│   ├── index.html       # Main UI structure
-│   ├── style.css        # Premium styling & themes
-│   └── script.js        # Frontend logic & API integration
-└── README.md            # You are here!
+│   ├── index.html       
+│   ├── style.css       
+│   └── script.js        
+└── README.md            
 ```
 
 ---
