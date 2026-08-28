@@ -1,80 +1,188 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InstaSnap | Premium Instagram Downloader</title>
+    <title>InstaSnap | Instagram Downloader</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-    <div class="background-glass"></div>
-    <div class="container">
-        <header>
-            <div class="header-top">
-                <div class="logo">
-                    <i class="fab fa-instagram"></i>
-                    <h1>Insta<span>Snap</span></h1>
-                </div>
-                <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
-                    <i class="fas fa-moon"></i>
-                </button>
-            </div>
-            <p class="tagline">Download your favorite Instagram content in seconds.</p>
-        </header>
 
-        <main>
-            <div class="glass-card main-card">
-                <div class="input-group">
-                    <input type="text" id="insta-url" placeholder="Paste Instagram link here..." autocomplete="off">
-                    <button id="download-btn">
-                        <span class="btn-text">Extract</span>
-                        <i class="fas fa-arrow-right"></i>
-                        <div class="loader-inner hidden"></div>
-                    </button>
-                </div>
-                <div id="error-message" class="error-msg hidden">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <span>Invalid URL or public post only.</span>
-                </div>
-                <div id="progress-container" class="progress-container hidden">
-                    <div class="progress-bar"></div>
-                </div>
-            </div>
-
-            <div id="preview-section" class="glass-card preview-card hidden">
-                <div class="preview-content">
-                    <div class="media-preview">
-                        <img id="media-thumb" src="" alt="Thumbnail">
-                        <div class="play-icon hidden"><i class="fas fa-play"></i></div>
-                    </div>
-                    <div class="media-info">
-                        <h3 id="media-title">Instagram Post</h3>
-                        <div class="actions">
-                            <a id="direct-download" href="#" target="_blank" class="download-btn secondary">
-                                <i class="fas fa-download"></i> Download Media
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="history-section" class="history-section hidden">
-                <h2>Recent Downloads</h2>
-                <div id="history-list" class="history-list">
-                    <!-- History items will be added here -->
-                </div>
-                <button id="clear-history" class="text-link">Clear History</button>
-            </div>
-        </main>
-
-        <footer>
-            <p>&copy; 2026 InstaSnap. For personal use only.</p>
-        </footer>
+    <!-- Animated Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
     </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-msg">Done!</span>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <div class="logo-icon">
+                <i class="fab fa-instagram"></i>
+            </div>
+            <span class="logo-text">Insta<strong>Snap</strong></span>
+        </div>
+        <div class="nav-actions">
+            <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Free &amp; No Watermark
+            </div>
+            <h1 class="hero-title">Download Instagram<br><span class="gradient-text">Content Instantly</span></h1>
+            <p class="hero-sub">Photos, videos, reels, and carousels — paste the link and get it.</p>
+
+            <!-- Main Input Card -->
+            <div class="input-card">
+                <div class="input-row">
+                    <div class="input-wrap">
+                        <i class="fas fa-link input-icon"></i>
+                        <input type="text" id="insta-url" placeholder="https://www.instagram.com/p/..." autocomplete="off" spellcheck="false">
+                        <button id="paste-btn" class="paste-btn" title="Paste from clipboard">
+                            <i class="fas fa-clipboard"></i>
+                            <span>Paste</span>
+                        </button>
+                    </div>
+                </div>
+                <button id="download-btn" class="extract-btn">
+                    <span class="btn-text">
+                        <i class="fas fa-bolt"></i>
+                        Extract Media
+                    </span>
+                    <div class="btn-loader hidden">
+                        <div class="spinner"></div>
+                        <span>Extracting…</span>
+                    </div>
+                </button>
+
+                <!-- Progress -->
+                <div id="progress-container" class="progress-track hidden">
+                    <div class="progress-fill"></div>
+                </div>
+
+                <!-- Error -->
+                <div id="error-message" class="error-box hidden">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <span>Invalid URL or private account — only public posts are supported.</span>
+                </div>
+            </div>
+
+            <!-- Supported Types -->
+            <div class="supported-types">
+                <span class="type-chip"><i class="fas fa-image"></i> Photos</span>
+                <span class="type-chip"><i class="fas fa-film"></i> Videos</span>
+                <span class="type-chip"><i class="fas fa-clapperboard"></i> Reels</span>
+                <span class="type-chip"><i class="fas fa-images"></i> Carousels</span>
+                <span class="type-chip"><i class="fas fa-circle-play"></i> Stories</span>
+            </div>
+        </section>
+
+        <!-- Result Section -->
+        <section id="preview-section" class="result-section hidden">
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="result-badge"><i class="fas fa-circle-check"></i> Ready to Download</div>
+                    <button id="reset-btn" class="reset-btn"><i class="fas fa-rotate-left"></i> New</button>
+                </div>
+                <div class="result-thumb-wrap">
+                    <img id="media-thumb" src="" alt="Preview">
+                    <div id="video-badge" class="video-badge hidden"><i class="fas fa-play"></i></div>
+                </div>
+                <p id="media-title" class="media-caption"></p>
+                <div id="download-actions" class="download-actions"></div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history-section" class="history-section hidden">
+            <div class="section-header">
+                <h2><i class="fas fa-clock-rotate-left"></i> Recent</h2>
+                <button id="clear-history" class="text-btn">Clear all</button>
+            </div>
+            <div id="history-list" class="history-grid"></div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="how-it-works">
+            <h2 class="section-title">How it works</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <div class="step-icon"><i class="fas fa-copy"></i></div>
+                    <h3>Copy Link</h3>
+                    <p>Open Instagram and copy the post, reel, or story link from the share menu.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <div class="step-icon"><i class="fas fa-paste"></i></div>
+                    <h3>Paste &amp; Extract</h3>
+                    <p>Paste the URL above and hit Extract. We fetch the media in seconds.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <div class="step-icon"><i class="fas fa-download"></i></div>
+                    <h3>Download</h3>
+                    <p>Click the download button to save the file directly to your device.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="faq-section">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-q">Is InstaSnap free to use? <i class="fas fa-chevron-down"></i></button>
+                    <div class="faq-a">Yes, InstaSnap is completely free. No login, no subscription, no hidden fees.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-q">Can I download private account content? <i class="fas fa-chevron-down"></i></button>
+                    <div class="faq-a">No. Only publicly available posts can be downloaded. Private accounts are not supported.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-q">What formats are supported? <i class="fas fa-chevron-down"></i></button>
+                    <div class="faq-a">Photos (.jpg), Videos (.mp4), Reels (.mp4), and Carousels (multiple files). We always download the highest available quality.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-q">Is downloading Instagram content legal? <i class="fas fa-chevron-down"></i></button>
+                    <div class="faq-a">Downloading content for personal offline viewing is generally acceptable. Do not redistribute or repost content without the creator's permission.</div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-logo">
+                <i class="fab fa-instagram"></i>
+                <span>Insta<strong>Snap</strong></span>
+            </div>
+            <p class="footer-note">For personal use only. Not affiliated with Instagram or Meta.</p>
+            <p class="footer-copy">&copy; 2026 InstaSnap</p>
+        </div>
+    </footer>
+
     <script src="script.js"></script>
 </body>
 </html>
