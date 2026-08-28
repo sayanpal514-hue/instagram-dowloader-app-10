@@ -1,74 +1,104 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const urlInput = document.getElementById('insta-url');
-    const downloadBtn = document.getElementById('download-btn');
+    // Elements
+    const urlInput       = document.getElementById('insta-url');
+    const downloadBtn    = document.getElementById('download-btn');
+    const btnText        = downloadBtn.querySelector('.btn-text');
+    const btnLoader      = downloadBtn.querySelector('.btn-loader');
     const previewSection = document.getElementById('preview-section');
-    const errorMsg = document.getElementById('error-message');
-    const themeToggle = document.getElementById('theme-toggle');
-    const progressContainer = document.getElementById('progress-container');
-    const progressBar = progressContainer.querySelector('.progress-bar');
+    const errorBox       = document.getElementById('error-message');
+    const themeToggle    = document.getElementById('theme-toggle');
+    const progressTrack  = document.getElementById('progress-container');
+    const progressFill   = progressTrack.querySelector('.progress-fill');
     const historySection = document.getElementById('history-section');
-    const historyList = document.getElementById('history-list');
-    const clearHistoryBtn = document.getElementById('clear-history');
-    
-    // Media preview elements
-    const mediaThumb = document.getElementById('media-thumb');
-    const mediaTitle = document.getElementById('media-title');
-    const actionsContainer = document.querySelector('.actions');
+    const historyList    = document.getElementById('history-list');
+    const clearHistoryBtn= document.getElementById('clear-history');
+    const mediaThumb     = document.getElementById('media-thumb');
+    const mediaTitle     = document.getElementById('media-title');
+    const downloadActions= document.getElementById('download-actions');
+    const resetBtn       = document.getElementById('reset-btn');
+    const videoBadge     = document.getElementById('video-badge');
+    const pasteBtn       = document.getElementById('paste-btn');
+    const toast          = document.getElementById('toast');
+    const toastMsg       = document.getElementById('toast-msg');
 
     // State
     let history = JSON.parse(localStorage.getItem('instasnap_history') || '[]');
 
-    // Theme Logic
-    const currentTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    updateThemeIcon(currentTheme);
+    // ─── Theme ───────────────────────────────────────────────
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeIcon(savedTheme);
 
     themeToggle.addEventListener('click', () => {
-        const targetTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', targetTheme);
-        localStorage.setItem('theme', targetTheme);
-        updateThemeIcon(targetTheme);
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateThemeIcon(next);
     });
 
     function updateThemeIcon(theme) {
-        const icon = themeToggle.querySelector('i');
-        icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        themeToggle.querySelector('i').className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
     }
 
-    // History Logic
+    // ─── Paste Button ─────────────────────────────────────────
+    pasteBtn.addEventListener('click', async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            urlInput.value = text;
+            urlInput.focus();
+            showToast('Pasted from clipboard');
+        } catch {
+            urlInput.focus();
+        }
+    });
+
+    // ─── Toast ────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    // ─── FAQ Accordion ────────────────────────────────────────
+    document.querySelectorAll('.faq-item').forEach(item => {
+        item.querySelector('.faq-q').addEventListener('click', () => {
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        });
+    });
+
+    // ─── Reset ────────────────────────────────────────────────
+    resetBtn.addEventListener('click', () => {
+        previewSection.classList.add('hidden');
+        urlInput.value = '';
+        urlInput.focus();
+    });
+
+    // ─── History ──────────────────────────────────────────────
     function saveToHistory(data, url) {
-        const item = {
-            url: url,
-            title: data.title,
-            timestamp: Date.now()
-        };
-        
-        // Remove duplicate if exists
         history = history.filter(h => h.url !== url);
-        history.unshift(item);
-        history = history.slice(0, 5); // Keep last 5
-        
+        history.unshift({ url, title: data.title, timestamp: Date.now() });
+        history = history.slice(0, 8);
         localStorage.setItem('instasnap_history', JSON.stringify(history));
         renderHistory();
     }
 
     function renderHistory() {
-        if (history.length === 0) {
-            historySection.classList.add('hidden');
-            return;
-        }
-
+        if (!history.length) { historySection.classList.add('hidden'); return; }
         historySection.classList.remove('hidden');
         historyList.innerHTML = '';
-        
         history.forEach(item => {
             const div = document.createElement('div');
             div.className = 'history-item';
             div.title = item.title || 'Instagram Media';
-            div.innerHTML = `<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); font-size: 2rem; color: var(--accent);"><i class="fab fa-instagram"></i></div>`;
+            div.innerHTML = `<i class="fab fa-instagram"></i>`;
             div.addEventListener('click', () => {
                 urlInput.value = item.url;
-                handleExtraction();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => handleExtraction(), 200);
             });
             historyList.appendChild(div);
         });
@@ -80,129 +110,106 @@ document.addEventListener('DOMContentLoaded', () => {
         renderHistory();
     });
 
-    // Extraction Logic
+    // ─── Main Extraction ──────────────────────────────────────
     async function handleExtraction() {
         const url = urlInput.value.trim();
-        
-        if (!url) {
-            showError('Please enter an Instagram URL.');
-            return;
-        }
+        if (!url)                            { showError('Please enter an Instagram URL.'); return; }
+        if (!url.includes('instagram.com')) { showError('Please enter a valid Instagram URL.'); return; }
 
-        if (!url.includes('instagram.com')) {
-            showError('Please enter a valid Instagram URL.');
-            return;
-        }
-
-        // State: Loading
         hideError();
         setLoading(true);
         previewSection.classList.add('hidden');
-        animateProgressBar(0, 90, 1500);
+        animateProgress(0, 85, 1800);
 
         try {
-            const response = await fetch('/api/download', {
+            const res  = await fetch('/api/download', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url }),
             });
-
-            const data = await response.json();
+            const data = await res.json();
 
             if (data.success) {
-                animateProgressBar(90, 100, 200);
+                animateProgress(85, 100, 250);
                 setTimeout(() => {
                     displayPreview(data);
                     saveToHistory(data, url);
-                    progressContainer.classList.add('hidden');
+                    progressTrack.classList.add('hidden');
+                    showToast('Media extracted!');
                 }, 300);
             } else {
-                showError(data.error || 'Failed to extract media. Try again.');
-                progressContainer.classList.add('hidden');
+                showError(data.error || 'Failed to extract. Try again.');
+                progressTrack.classList.add('hidden');
             }
-        } catch (error) {
-            console.error('Error:', error);
-            showError('Unable to connect to the server. Please make sure the backend is running.');
-            progressContainer.classList.add('hidden');
+        } catch {
+            showError('Cannot reach the server. Make sure the backend is running.');
+            progressTrack.classList.add('hidden');
         } finally {
             setLoading(false);
         }
     }
 
     function displayPreview(data) {
-        mediaThumb.src = data.thumbnail || 'https://via.placeholder.com/600x400?text=No+Thumbnail';
+        mediaThumb.src = data.thumbnail || '';
         mediaTitle.textContent = data.title || 'Instagram Post';
-        
-        actionsContainer.innerHTML = '';
 
-        data.items.forEach((item, index) => {
-            const downloadLink = document.createElement('a');
-            const filename = `instasnap-${index + 1}.${item.ext || 'media'}`;
-            const proxyUrl = `/api/proxy?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
-            
-            downloadLink.href = proxyUrl;
-            downloadLink.className = 'download-btn secondary';
-            downloadLink.innerHTML = `<i class="fas fa-download"></i> Download ${item.type.charAt(0).toUpperCase() + item.type.slice(1)} ${data.items.length > 1 ? (index + 1) : ''}`;
-            
-            actionsContainer.appendChild(downloadLink);
+        const hasVideo = data.items && data.items.some(i => i.type === 'video');
+        videoBadge.classList.toggle('hidden', !hasVideo);
+
+        downloadActions.innerHTML = '';
+        (data.items || []).forEach((item, idx) => {
+            const a = document.createElement('a');
+            const filename = `instasnap-${idx + 1}.${item.ext || 'media'}`;
+            a.href = `/api/proxy?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
+            a.className = 'dl-btn';
+            const label = item.type.charAt(0).toUpperCase() + item.type.slice(1);
+            const num   = data.items.length > 1 ? ` ${idx + 1}` : '';
+            a.innerHTML = `
+                <span class="dl-left">
+                    <i class="fas fa-download"></i>
+                    Download ${label}${num}
+                </span>
+                <span class="dl-badge">${item.ext || 'media'}</span>
+            `;
+            downloadActions.appendChild(a);
         });
 
         previewSection.classList.remove('hidden');
-        previewSection.scrollIntoView({ behavior: 'smooth' });
+        previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function setLoading(isLoading) {
-        if (isLoading) {
-            downloadBtn.disabled = true;
-            downloadBtn.style.opacity = '0.7';
-            progressContainer.classList.remove('hidden');
-            progressBar.style.width = '0%';
-        } else {
-            downloadBtn.disabled = false;
-            downloadBtn.style.opacity = '1';
+    // ─── UI Helpers ───────────────────────────────────────────
+    function setLoading(on) {
+        downloadBtn.disabled = on;
+        btnText.classList.toggle('hidden', on);
+        btnLoader.classList.toggle('hidden', !on);
+        if (on) {
+            progressTrack.classList.remove('hidden');
+            progressFill.style.width = '0%';
         }
     }
 
-    function animateProgressBar(start, end, duration) {
-        let startTime = null;
-        function step(timestamp) {
-            if (!startTime) startTime = timestamp;
-            const progress = Math.min((timestamp - startTime) / duration, 1);
-            const currentWidth = start + (end - start) * progress;
-            progressBar.style.width = currentWidth + '%';
-            if (progress < 1) {
-                window.requestAnimationFrame(step);
-            }
+    function animateProgress(from, to, duration) {
+        let start = null;
+        function step(ts) {
+            if (!start) start = ts;
+            const p = Math.min((ts - start) / duration, 1);
+            progressFill.style.width = (from + (to - from) * p) + '%';
+            if (p < 1) requestAnimationFrame(step);
         }
-        window.requestAnimationFrame(step);
+        requestAnimationFrame(step);
     }
 
-    function showError(message) {
-        errorMsg.querySelector('span').textContent = message;
-        errorMsg.classList.remove('hidden');
+    function showError(msg) {
+        errorBox.querySelector('span').textContent = msg;
+        errorBox.classList.remove('hidden');
     }
+    function hideError() { errorBox.classList.add('hidden'); }
 
-    function hideError() {
-        errorMsg.classList.add('hidden');
-    }
-
-    // Init
+    // ─── Init ─────────────────────────────────────────────────
     renderHistory();
 
-    // Event Listeners
     downloadBtn.addEventListener('click', handleExtraction);
-    
-    urlInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            handleExtraction();
-        }
-    });
-
-    urlInput.addEventListener('input', () => {
-        if (!errorMsg.classList.contains('hidden')) {
-            hideError();
-        }
-    });
+    urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleExtraction(); });
+    urlInput.addEventListener('input',   () => { if (!errorBox.classList.contains('hidden')) hideError(); });
 });
